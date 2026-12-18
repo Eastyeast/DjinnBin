@@ -1,0 +1,23 @@
+# Local environments and downloaded dependencies
+/.djinn-runtime/
+/runtime/
+/venv/
+/venvs/
+/apps/*
+/tools/*
+!/tools/__init__.py
+# App data, settings, downloads and caches (only ship explicit source/assets)
+/Files/*
+!/Files/Docs/
+!/Files/AIO/
+/Files/Docs/*
+!/Files/Docs/requirements.txt
+/Files/AIO/*
+!/Files/AIO/System/
+!/Files/AIO/Icons/
+/Files/AIO/Icons/menu-*.png
+__pycache__/
+*.py[cod]
+*.log
+.DS_Store
+Thumbs.db

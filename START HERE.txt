@@ -1,0 +1,71 @@
+DJINN BIN
+
+QUICK START
+
+1. Extract the whole ZIP into a writable folder.
+2. Open the extracted DjinnBin folder.
+   Windows: double-click Djinn Bin.bat (Windows Batch File; it may appear
+   as Djinn Bin if file extensions are hidden).
+   Linux: run Djinn Bin.sh, or in a terminal in this folder:
+     bash "Djinn Bin.sh"
+3. If required, approve installation of Python 3.12 and its components.
+   Windows uses Winget. Linux automatic setup supports Ubuntu 24.04 and
+   compatible apt-based systems with the required packages available.
+   The system may request administrator permission.
+4. The first launch downloads core Python packages into .djinn-runtime,
+   then opens Djinn Bin automatically. On Windows, leave the command
+   window open while using Djinn Bin.
+
+OPEN DJINN BIN AFTER SETUP
+
+Windows: double-click Djinn Bin.bat again whenever you want to open it.
+You can also create a Windows shortcut to this batch file.
+Linux: run Djinn Bin.sh again.
+
+If Windows does not open the app, the launcher keeps its error visible.
+To open it manually, open the extracted DjinnBin folder in File Explorer,
+type cmd in the address bar, press Enter, and run:
+  "Djinn Bin.bat"
+If setup has completed but the launcher still fails, try the direct command:
+  ".djinn-runtime\Scripts\python.exe" "Files\AIO\System\main.py"
+
+
+MANUAL SETUP (IF AUTOMATIC SETUP IS UNAVAILABLE)
+
+Windows: download a Python 3.12 Windows installer from
+  https://www.python.org/downloads/windows/
+Keep pip, Tcl/Tk and IDLE, and the Python launcher enabled.
+If Python is installed but incomplete, use its installer to Modify or Repair.
+Alternatively, if Winget is available, run in a terminal:
+  winget install --id Python.Python.3.12 --exact --source winget --scope user
+Then double-click Djinn Bin.bat again.
+
+Linux: install Python 3.12, Tkinter and venv/ensurepip via your distribution's
+package manager. For Ubuntu 24.04, run:
+  sudo apt update
+  sudo apt install python3.12 python3-tk python3.12-venv
+Then run Djinn Bin.sh again. Other distributions may use different packages.
+Do not change your distribution's default Python.
+
+Pip is created in Djinn Bin's private environment automatically. No separate
+system-wide pip installation or particular pip version is required.
+
+TROUBLESHOOTING AND REMOVAL
+
+First launch needs internet. Later launches reuse the local environment.
+If setup fails, check your internet and Python installation and retry.
+If the Windows app fails to open, keep the error shown in the command window.
+If the environment is damaged or the folder was moved, delete only
+.djinn-runtime and launch again.
+
+Apps are distributed separately. Some require additional packages, software
+or models; follow the Add App screen for those requirements. The app
+environments (venv and venvs) are separate from .djinn-runtime.
+
+Optional Linux menu shortcut: Settings > Menu shortcut (Linux Only).
+Remove the shortcut before deleting the Djinn Bin folder. Python and any
+system packages installed through Winget or your package manager remain
+installed; other programs may use them.
+
+You can use Djinn Bin offline after setup, except for features that need
+internet access. See LICENSE and THIRD_PARTY_NOTICES.md.

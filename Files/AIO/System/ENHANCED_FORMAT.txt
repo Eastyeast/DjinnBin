@@ -1,0 +1,10 @@
+Enhanced Djinn v1 support
+
+Back up System and replace it with this System folder. Add apps from inside
+Djinn Bin using Add app or drag-and-drop on the home page.
+Legacy .djinn archives cannot be added; use the converted collection. Already
+installed app folders are retained, so replacing System does not delete user data.
+SHA-256 checks integrity, not trustworthiness. Only install apps you trust.
+Custom file icons and operating-system file associations are not supported.
+Previous versions may have registered associations in the operating system;
+replacing System does not remove those existing registrations.
