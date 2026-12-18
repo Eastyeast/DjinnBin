@@ -1,8 +1,8 @@
 # Djinn Bin
 
-Djinn Bin is an open-source desktop platform for installing and running independently packaged `.djinn` apps. Start with the tools you need, then add more without reinstalling the main program.
+<p align="center"><img src="Files/AIO/Icons/DjinnBin.png" width="160" alt="Djinn Bin logo"></p>
 
-![Djinn Bin icon](Files/AIO/Icons/DjinnBin.png)
+Djinn Bin is an open-source desktop platform for installing and running independently packaged `.djinn` apps. Start with the tools you need, then add more without reinstalling the main program.
 
 **[Download Djinn Bin (source ZIP)](https://github.com/Eastyeast/DjinnBin/archive/refs/heads/main.zip)**
 
@@ -19,13 +19,27 @@ Djinn Bin is an open-source desktop platform for installing and running independ
 
 Djinn files use the [Enhanced Djinn format](https://github.com/Eastyeast/DjinnTemplate/blob/main/ENHANCED_FORMAT.txt): a versioned archive with an integrity hash. Integrity checking detects corruption; it does not establish who wrote an app or make it a sandbox. Only install apps you trust.
 
+## Screenshots
+
+**Home screen** — categories, installed apps and favorites.
+
+![Djinn Bin home screen](Screenshots/home.png)
+
+**Calculator** — an app running inside Djinn Bin.
+
+![Calculator in Djinn Bin](Screenshots/calculator.png)
+
+**Add app** — review an app's requirements before installing it.
+
+![Djinn Bin Add app screen](Screenshots/add-app.png)
+
 ## Supported systems
 
 Djinn Bin has been tested on Windows and Ubuntu. Not every app feature has been tested on every operating system. Other Linux distributions may require manual setup. No macOS support is claimed.
 
 ## Quick start
 
-Download the release ZIP above, then extract the entire archive into a writable folder and keep its contents together.
+Download the source ZIP above, then extract the entire archive into a writable folder and keep its contents together.
 
 ### Windows
 
