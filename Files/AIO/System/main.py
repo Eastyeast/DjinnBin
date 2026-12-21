@@ -115,13 +115,14 @@ CATEGORIES = {
     "Downloads": ("download_manager", "social_downloader", "torrent_client",
                   "kick_twitch_downloader", "youtube_to_mp3"),
     "System": ("system_monitor", "network_tools", "startup_manager", "disk_usage", "cleaner"),
+    "Games": (),
     "Extras": ("pymixer",),
 }
 
 
 GROUP_COLORS = {"Images": "#04aabe", "Video": "#2652be", "Audio": "#04bc7c",
                 "Files": "#3c77be", "Everyday": "#0495be", "Downloads": "#16bc9e",
-                "System": "#2652be", "Extras": "#04aabe"}
+                "System": "#2652be", "Games": "#8250be", "Extras": "#04aabe"}
 KNOWN_TOOLS = [key for _n, key, _i in BUILTIN_TOOLS]
 # Only the tools whose file is actually in the tools folder are shown, so a fresh install
 # with no tools just shows an empty home screen.
@@ -142,9 +143,10 @@ def refresh_tools():
 aio_djinn.sweep()
 refresh_tools()
 BASE_SETTINGS = aio_settings.defaults(CATEGORIES, GROUP_COLORS)
-# Default assignments for the 37 public release apps, independent of older
+# Default assignments for the 40 public release apps, independent of older
 # installed manifests. Private and user-created apps are never reassigned.
-RELEASE_CATEGORIES = {'AI Upscaler': 'Images', 'Background Remover': 'Images', 'Image Editor': 'Images', 'OCR': 'Images', 'Reverse Image Search': 'Images', 'Snipping Tool': 'Images', 'Website Capture': 'Images', 'GIF Maker': 'Video', 'Screen Record': 'Video', 'Video Editor': 'Video', 'Video Trimmer': 'Video', 'Webcam Viewer': 'Video', 'Audio Denoiser': 'Audio', 'Audio Editor': 'Audio', 'Speech to Text': 'Audio', 'Batch Renamer': 'Files', 'Converter': 'Files', 'Duplicate Finder': 'Files', 'Folder Merger': 'Files', 'Metadata': 'Files', 'Calculator': 'Everyday', 'Calendar': 'Everyday', 'Clipboard History': 'Everyday', 'Notes': 'Everyday', 'Password manager': 'Everyday', 'Timer & Alarms': 'Everyday', 'Download Manager': 'Downloads', 'Social Downloader': 'Downloads', 'Torrent Client': 'Downloads', 'VOD Downloader': 'Downloads', 'YouTube to MP3': 'Downloads', 'Cleaner': 'System', 'Disk Usage': 'System', 'Network Tools': 'System', 'Startup Manager': 'System', 'System Monitor': 'System', 'PyMixer': 'Extras'}
+RELEASE_CATEGORIES = {'AI Upscaler': 'Images', 'Background Remover': 'Images', 'Image Editor': 'Images', 'OCR': 'Images', 'Reverse Image Search': 'Images', 'Snipping Tool': 'Images', 'Website Capture': 'Images', 'GIF Maker': 'Video', 'Screen Record': 'Video', 'Video Editor': 'Video', 'Video Trimmer': 'Video', 'Webcam Viewer': 'Video', 'Audio Denoiser': 'Audio', 'Audio Editor': 'Audio', 'Speech to Text': 'Audio', 'Batch Renamer': 'Files', 'Converter': 'Files', 'Duplicate Finder': 'Files', 'Folder Merger': 'Files', 'Metadata': 'Files', 'Calculator': 'Everyday', 'Calendar': 'Everyday', 'Clipboard History': 'Everyday', 'Notes': 'Everyday', 'Password manager': 'Everyday', 'Timer & Alarms': 'Everyday', 'Download Manager': 'Downloads', 'Social Downloader': 'Downloads', 'Torrent Client': 'Downloads', 'VOD Downloader': 'Downloads', 'YouTube to MP3': 'Downloads', 'Cleaner': 'System', 'Disk Usage': 'System', 'Network Tools': 'System', 'Startup Manager': 'System', 'System Monitor': 'System', 'PyMixer': 'Extras',
+                      'Djinn Pin': 'Games', 'Djinn Solitaire': 'Games', 'Slimeberg': 'Games'}
 DEFAULT_FAVORITES = ("converter", "video_editor", "notes", "screen_recorder")
 MAX_FAVORITES = 8
 
@@ -536,6 +538,9 @@ class HubApp:
     def _added(self, key, info, new, rest):
         refresh_tools()
         cfg = self.cfg
+        requested = str(info.get("category") or "").strip().casefold()
+        if requested == "games" and not any(c["name"].casefold() == "games" for c in cfg["categories"]):
+            aio_settings.add_games_tab(cfg["categories"], BASE_SETTINGS)
         if new:  # put it in the category it asks for, if there is one by that name
             wanted = str(info.get("category") or "").strip().lower()
             names = [c["name"].lower() for c in cfg["categories"]]

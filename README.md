@@ -1,4 +1,6 @@
-# Djinn Bin
+# Djinn Bin v1.1
+
+[What changed in v1.1](CHANGELOG.md)
 
 <p align="center"><img src="Files/AIO/Icons/DjinnBin.png" width="160" alt="Djinn Bin logo"></p>
 
@@ -6,7 +8,7 @@ Djinn Bin is an open-source desktop platform for installing and running independ
 
 **[Download Djinn Bin (source ZIP)](https://github.com/Eastyeast/DjinnBin/archive/refs/heads/main.zip)**
 
-- Browse [37 public apps](https://github.com/Eastyeast/DjinnApps), organized by installation difficulty.
+- Browse [40 public apps](https://github.com/Eastyeast/DjinnApps), grouped by installation difficulty and Games.
 - [Create your own apps](https://github.com/Eastyeast/DjinnTemplate) using AI and the Djinn template.
 
 ## Features

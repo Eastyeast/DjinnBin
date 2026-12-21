@@ -19,7 +19,7 @@ from tkinter import colorchooser, font as tkfont, ttk
 
 import theme
 
-TITLE_MAX, NAME_MAX, MAX_CATS = 28, 14, 10
+TITLE_MAX, NAME_MAX, MAX_CATS = 28, 14, 11
 TITLE_SIZE = (10, 28)
 TAB_SIZE = (8, 16)
 FAV_COLS = (3, 6)
@@ -91,7 +91,7 @@ def normalize(cfg, known, base):
         placed = {k for c in cats for k in c["tools"]}
     cats[-1]["tools"] += [k for k in known if k not in placed]
     out["categories"] = cats
-    out["category_layout_revision"] = 1 if cfg.get("category_layout_revision") == 1 else 0
+    out["category_layout_revision"] = cfg.get("category_layout_revision") if cfg.get("category_layout_revision") in (1, 2) else 0
     return out
 
 
@@ -103,16 +103,40 @@ def load(path, base, known):
         return normalize(base, known, base)
 
 
+def add_games_tab(cats, base):
+    if len(cats) >= MAX_CATS or any(c["name"].casefold() == "games" for c in cats):
+        return False
+    default = next((c for c in base["categories"] if c["name"] == "Games"), None)
+    if default is None:
+        return False
+    # Leave the fallback category last, including in a custom layout.
+    cats.insert(max(0, len(cats) - 1), {"name": "Games", "color": default["color"], "tools": []})
+    return True
+
+
 def migrate_categories(cfg, base, assignments):
-    """Apply the first public release layout once; keep unrelated apps and settings."""
-    if cfg.get("category_layout_revision") == 1:
+    """Only move previously uncategorized release games on an existing layout."""
+    if cfg.get("category_layout_revision") == 2:
         return False
     cats = cfg["categories"]
+    if cfg.get("category_layout_revision") == 1:
+        add_games_tab(cats, base)
+        games = next((c for c in cats if c["name"].casefold() == "games"), None)
+        if games is None:
+            return False
+        for c in cats:
+            if c["name"].casefold() == "extras":
+                move = [k for k in c["tools"] if assignments.get(k) == "Games"]
+                c["tools"] = [k for k in c["tools"] if k not in move]
+                games["tools"].extend(move)
+        cfg["category_layout_revision"] = 2
+        return True
     by_name = {c["name"].casefold(): c for c in cats}
     missing = [c for c in base["categories"] if c["name"].casefold() not in by_name]
     if len(cats) + len(missing) > MAX_CATS:
-        # Do not delete a person's custom categories to make the defaults fit.
-        return False
+        # Preserve custom layouts if the old default tabs cannot all fit.
+        cfg["category_layout_revision"] = 1
+        return migrate_categories(cfg, base, assignments)
     for c in missing:
         added = {"name": c["name"], "color": c["color"], "tools": []}
         cats.append(added)
@@ -122,7 +146,7 @@ def migrate_categories(cfg, base, assignments):
     for key, category in assignments.items():
         if category.casefold() in by_name:
             by_name[category.casefold()]["tools"].append(key)
-    cfg["category_layout_revision"] = 1
+    cfg["category_layout_revision"] = 2
     return True
 
 
