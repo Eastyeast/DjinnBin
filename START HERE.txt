@@ -1,4 +1,14 @@
-DJINN BIN v1.1
+DJINN BIN v1.2
+
+UPGRADING FROM v1.1
+
+Close Djinn Bin and back up your installation. Copy main.py, aio_paths.py, aio_session.py and aio_settings.py from Files/AIO/System in the v1.2 ZIP into the same folder in your existing installation. Keep your apps and data folders. Open Djinn Bin and use + Add app to update the apps.
+
+Switching apps keeps unfinished work available. On normal exit Djinn Bin clears recovery drafts, snips, pasted links, scan results, unpinned clipboard entries, unfinished Download Manager transfers and unsaved screen recordings. Save anything you want to keep before quitting. Existing drafts from older versions are subject to the same cleanup.
+
+In Settings → Sessions, turn on Remember previous sessions to keep unfinished work between launches. For each app choose Use global, Remember or Clear on exit. Press Save. Recovery checkpoints are stored locally while you work. After a crash, reopen the affected app to recover its last checkpoint, even with session memory off.
+
+Saved notes, exports, completed downloads, vaults, preferences, downloaded models, pinned clipboard items and game progress stay in place. Only one window can use a given installation at a time.
 
 QUICK START
 

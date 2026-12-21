@@ -1,6 +1,6 @@
-# Djinn Bin v1.1
+# Djinn Bin v1.2
 
-[What changed in v1.1](CHANGELOG.md)
+[What changed in v1.2](CHANGELOG.md)
 
 <p align="center"><img src="Files/AIO/Icons/DjinnBin.png" width="160" alt="Djinn Bin logo"></p>
 
@@ -10,6 +10,14 @@ Djinn Bin is an open-source desktop platform for installing and running independ
 
 - Browse [40 public apps](https://github.com/Eastyeast/DjinnApps), grouped by installation difficulty and Games.
 - [Create your own apps](https://github.com/Eastyeast/DjinnTemplate) using AI and the Djinn template.
+
+## Sessions
+
+Switching apps keeps unfinished work available. On normal exit Djinn Bin clears recovery drafts, snips, pasted links, scan results, unpinned clipboard entries, unfinished Download Manager transfers and unsaved screen recordings. Save anything you want to keep before quitting. Existing drafts from older versions are subject to the same cleanup.
+
+In **Settings → Sessions**, turn on **Remember previous sessions** to keep unfinished work between launches. For each app choose **Use global**, **Remember** or **Clear on exit**. Press **Save**. Recovery checkpoints are stored locally while you work. After a crash, reopen the affected app to recover its last checkpoint, even with session memory off.
+
+Saved notes, exports, completed downloads, vaults, preferences, downloaded models, pinned clipboard items and game progress stay in place. Only one window can use a given installation at a time.
 
 ## Features
 

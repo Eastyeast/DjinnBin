@@ -92,3 +92,121 @@ def ensure_tool_folders() -> None:
             (FILES_ROOT / name).mkdir(parents=True, exist_ok=True)
         except OSError:
             pass
+
+
+def _private_dir(name, sub):
+    folder = tool_dir(name)
+    path = folder / sub
+    if folder != FILES_ROOT / name or path.resolve() != path:
+        raise ValueError("Session folders cannot be links.")
+    marker = path / ".djinn-owned"
+    if not path.exists() or not any(path.iterdir()):
+        path.mkdir(mode=0o700, exist_ok=True)
+        marker.touch()
+    elif not marker.is_file():
+        raise ValueError(f"Choose an unused session folder. Existing files at {path} were left alone.")
+    return path
+
+
+def session_dir(name):
+    """Recovery checkpoints. The launcher decides whether to keep them on quit."""
+    return _private_dir(name, ".djinn-session")
+
+
+def temp_dir(name):
+    """Disposable intermediates, cleared on quit even when remembering drafts."""
+    return _private_dir(name, ".djinn-temp")
+
+
+def remember_text(name, field, widget):
+    """Checkpoint an explicitly opted-in Text or StringVar. Never use for secrets."""
+    import tkinter as tk
+    if not field.isidentifier():
+        raise ValueError("Invalid field name")
+    path = session_dir(name) / (field + ".txt")
+    is_var = isinstance(widget, tk.StringVar)
+    try:
+        value = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        pass
+    else:
+        if is_var:
+            widget.set(value)
+        else:
+            state = widget.cget("state")
+            widget.configure(state="normal")
+            widget.delete("1.0", "end")
+            widget.insert("1.0", value)
+            widget.edit_reset()
+            widget.configure(state=state)
+
+    def save(*_):
+        if not is_var:
+            if not widget.edit_modified():
+                return
+            widget.edit_modified(False)
+        value = widget.get() if is_var else widget.get("1.0", "end-1c")
+        try:
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text(value, encoding="utf-8")
+            tmp.replace(path)
+        except OSError:
+            pass
+
+    if is_var:
+        widget.trace_add("write", save)
+    else:
+        widget.edit_modified(False)
+        widget.bind("<<Modified>>", save, add="+")
+
+
+def checkpoint(name, value):
+    import json
+    path = session_dir(name) / "state.json"
+    try:
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(value), encoding="utf-8")
+        tmp.replace(path)
+    except OSError:
+        pass
+
+
+def recover(name):
+    import json
+    try:
+        return json.loads((session_dir(name) / "state.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def watch_inputs(name, page, get_paths, restore, cleanup=None, *, folders=False):
+    """Only restore input selections. Never restart a job or authorize an action."""
+    import os
+    valid = os.path.isdir if folders else os.path.isfile
+    saved = recover(name)
+    if isinstance(saved, list):
+        paths = [p for p in saved if isinstance(p, str) and valid(p)]
+        if paths:
+            restore(paths)
+    last = saved or []
+
+    def save():
+        nonlocal last
+        current = list(get_paths())
+        if last != current:
+            checkpoint(name, current)
+            last = current
+
+    def tick():
+        nonlocal timer
+        save()
+        timer = page.after(500, tick)
+
+    def stop():
+        page.after_cancel(timer)
+        save()
+        if cleanup:
+            cleanup()
+
+    timer = page.after(500, tick)
+    return stop

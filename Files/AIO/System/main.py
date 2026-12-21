@@ -43,6 +43,7 @@ if sys.stderr is None:
 
 import theme
 import aio_settings
+import aio_session
 import threading
 import queue
 import aio_djinn
@@ -161,6 +162,7 @@ def _mix(color, base, amount):
 class HubApp:
     def __init__(self, root):
         self.root = root
+        self.session = aio_session.Session()
         theme.init(root)
         root.minsize(880, 560)
         self.position_file = os.path.join(APP_ROOT, "Files", "AIO", "Logs", "window_position.json")
@@ -1159,6 +1161,14 @@ class HubApp:
                 pass
         self._save_window_position()
         self.root.destroy()
+        if _RESTART_TICKET is None:
+            try:
+                self.session.finish(self.cfg)
+            except OSError as exc:
+                from tkinter import messagebox
+                messagebox.showerror("Session cleanup incomplete",
+                                     f"Could not clear all temporary work. Check file permissions.\n{exc}")
+        self.session.lock.close()
 
 
 def _make_root():
@@ -1223,7 +1233,14 @@ def main():
     except Exception:
         pass
 
-    app = HubApp(root)
+    try:
+        app = HubApp(root)
+    except (OSError, ValueError) as exc:
+        from tkinter import messagebox
+        root.withdraw()
+        messagebox.showerror("Could not open Djinn Bin", str(exc), parent=root)
+        root.destroy()
+        return
     # A menu entry from an older copy keeps its old icon and folder; update it.
     try:
         import aio_shortcuts

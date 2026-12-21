@@ -36,6 +36,7 @@ PALETTE = ["#04aabe", "#2652be", "#04bc7c", "#3c77be", "#0495be",
 def defaults(categories, colors):
     """The built-in settings. categories = {name: (tool keys...)}, colors = {name: '#rrggbb'}."""
     return {
+        "remember_sessions": False, "session_overrides": {},
         "title": "Djinn Bin", "title_font": "", "title_size": 14, "title_color": "",
         "tab_font": "", "tab_size": 11, "tab_color": "",
         "fav_cols": 4, "list_cols": 3, "card_size": "Normal",
@@ -59,7 +60,13 @@ def normalize(cfg, known, base):
     """A safe copy of cfg: sizes limited, names short and unique, every tool in exactly one
     category (any tool that isn't placed goes into the last category)."""
     cfg = cfg if isinstance(cfg, dict) else {}
+    overrides = cfg.get("session_overrides")
+    if not isinstance(overrides, dict):
+        overrides = {}
     out = {
+        "remember_sessions": cfg.get("remember_sessions") is True,
+        "session_overrides": {k: v for k, v in overrides.items()
+                              if k in known and isinstance(v, bool)},
         "title": str(cfg.get("title", base["title"]) or "").strip()[:TITLE_MAX],
         "title_font": str(cfg.get("title_font") or ""),
         "title_size": _clamp(cfg.get("title_size"), TITLE_SIZE, base["title_size"]),
@@ -270,7 +277,15 @@ def open_page(app, base, tools):
         limit(var, NAME_MAX)
         return {"name": var, "color": color, "tools": list(tool_keys)}
 
+    remember = tk.BooleanVar()
+    modes = ("Use global", "Remember", "Clear on exit")
+    choices = {key: tk.StringVar() for name, key, icon in tools}
+
     def fill(cfg):
+        remember.set(cfg["remember_sessions"])
+        for key, var in choices.items():
+            flag = cfg["session_overrides"].get(key)
+            var.set(modes[0 if flag is None else 1 if flag else 2])
         title_var.set(cfg["title"])
         title_font.set(cfg["title_font"] or "Default")
         title_size.set(str(cfg["title_size"]))
@@ -299,6 +314,22 @@ def open_page(app, base, tools):
         theme.Button(row, "Reset", lambda: var.set("")).pack(side="left", padx=(8, 0))
 
     # ---- title -----------------------------------------------------------
+    s = section("Sessions")
+    theme.Checkbutton(s, text="Remember previous sessions", variable=remember).pack(anchor="w")
+    theme.Label(s, "Off clears drafts on exit. Saved work and game progress stay. Crash recovery is always on.").pack(anchor="w")
+    if tools:
+        row = theme.Frame(s)
+        row.pack(anchor="w", pady=6)
+        theme.Label(row, "Per app").pack(side="left")
+        selector = combo(row, values=[name for name, key, icon in tools], width=26)
+        selector.current(0)
+        selector.pack(side="left", padx=8)
+        mode = combo(row, values=modes, width=16, textvariable=choices[tools[0][1]])
+        mode.pack(side="left")
+        def select_app(_event):
+            mode.configure(textvariable=choices[tools[selector.current()][1]])
+        selector.bind("<<ComboboxSelected>>", select_app)
+
     s = section("Name of the app")
     row = theme.Frame(s)
     row.pack(fill="x", pady=3)
@@ -504,6 +535,9 @@ def open_page(app, base, tools):
             taken.add(name.lower())
             out_cats.append({"name": name, "color": c["color"], "tools": list(c["tools"])})
         return {
+            "remember_sessions": remember.get(),
+            "session_overrides": {k: v.get() == modes[1] for k, v in choices.items()
+                                  if v.get() != modes[0]},
             "title": title_var.get(),
             "title_font": "" if title_font.get() == "Default" else title_font.get(),
             "title_size": title_size.get(), "title_color": title_color.get(),
